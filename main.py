@@ -23,6 +23,13 @@ parser.add_argument(
   type=str,
   help="User prompt",
 )
+parser.add_argument(
+  "--verbose",
+  "-v",
+  action="store_true",
+  help="Enable verbose output",
+)
+
 args = parser.parse_args()
 
 
@@ -33,9 +40,12 @@ def generate_content(client: Client, messages: Messages):
   if call.usage_metadata is None:
     raise RuntimeError("Failed to generate content!")
 
-  print(f"User prompt: {messages}")
-  print(f"Prompt tokens: {call.usage_metadata.prompt_token_count}")
-  print(f"Response tokens: {call.usage_metadata.candidates_token_count}")
+  verbose = cast(bool, args.verbose)
+
+  if verbose:
+    print(f"User prompt: {messages}")
+    print(f"Prompt tokens: {call.usage_metadata.prompt_token_count}")
+    print(f"Response tokens: {call.usage_metadata.candidates_token_count}")
 
   print("Response:")
   print(call.text)
