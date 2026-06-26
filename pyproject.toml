@@ -1,3 +1,5 @@
+#:tombi schema.strict = false
+
 [project]
 name = "ai-agent"
 version = "0.1.0"
@@ -5,6 +7,24 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "google-genai==1.12.1",
-    "python-dotenv==1.1.0",
+  "google-genai==1.12.1",
+  "python-dotenv==1.1.0",
 ]
+
+[tool.pyright]
+reportUnannotatedClassAttribute = "none"
+reportUnknownMemberType = "none"
+reportUnusedCallResult = "none"
+
+[tool.ruff]
+indent-width = 2
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "single"
+
+[tool.ruff.lint.flake8-quotes]
+# Enforces single quotes for strings when running `ruff check`
+docstring-quotes = "double"  # Keeps PEP 257 compliant double quotes for docstrings
+inline-quotes = "single"
+multiline-quotes = "single"
