@@ -21,10 +21,7 @@ indent-width = 2
 
 [tool.ruff.format]
 indent-style = "space"
-quote-style = "single"
 
 [tool.ruff.lint.flake8-quotes]
 # Enforces single quotes for strings when running `ruff check`
 docstring-quotes = "double"  # Keeps PEP 257 compliant double quotes for docstrings
-inline-quotes = "single"
-multiline-quotes = "single"

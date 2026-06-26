@@ -4,40 +4,50 @@ from typing import cast
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 load_dotenv()
-api_key = os.environ.get('GEMINI_API_KEY')
+api_key = os.environ.get("GEMINI_API_KEY")
 
 if api_key is None:
-  raise RuntimeError('GEMINI_API_KEY environment variable not set!')
+  raise RuntimeError("GEMINI_API_KEY environment variable not set!")
 
-client = genai.Client(api_key=api_key)
+Client = genai.Client
+Messages = list[types.Content]
 
-parser = argparse.ArgumentParser(description='Chatbot')
+client = Client(api_key=api_key)
+
+parser = argparse.ArgumentParser(description="Chatbot")
 parser.add_argument(
-  'user_prompt',
+  "user_prompt",
   type=str,
-  help='User prompt',
+  help="User prompt",
 )
 args = parser.parse_args()
 
 
-def main():
-  contents = cast(str, args.user_prompt)
-  model = 'gemini-3.1-flash-lite'
-
-  call = client.models.generate_content(model=model, contents=contents)
+def generate_content(client: Client, messages: Messages):
+  model = "gemini-3.1-flash-lite"
+  call = client.models.generate_content(model=model, contents=messages)
 
   if call.usage_metadata is None:
-    raise RuntimeError('Failed to generate content!')
+    raise RuntimeError("Failed to generate content!")
 
-  print(f'User prompt: {contents}')
-  print(f'Prompt tokens: {call.usage_metadata.prompt_token_count}')
-  print(f'Response tokens: {call.usage_metadata.candidates_token_count}')
+  print(f"User prompt: {messages}")
+  print(f"Prompt tokens: {call.usage_metadata.prompt_token_count}")
+  print(f"Response tokens: {call.usage_metadata.candidates_token_count}")
 
-  print('Response:')
+  print("Response:")
   print(call.text)
 
 
-if __name__ == '__main__':
+def main():
+  contents = cast(str, args.user_prompt)
+
+  messages = [types.Content(role="user", parts=[types.Part(text=contents)])]
+
+  generate_content(client, messages)
+
+
+if __name__ == "__main__":
   main()
