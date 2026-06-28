@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from call_function import available_functions
+from call_function import available_functions, call_function
 from prompts import system_prompt
 
 load_dotenv()
@@ -58,9 +58,27 @@ def generate_content(client: Client, messages: Messages):
     print(f"Prompt tokens: {call.usage_metadata.prompt_token_count}")
     print(f"Response tokens: {call.usage_metadata.candidates_token_count}")
 
+  res_calls = []
+
   if call.function_calls is not None:
     for c in call.function_calls:
-      print(f"Calling function: {c.name}({c.args})")
+      res = call_function(c, verbose=verbose)
+
+      if res.parts is None:
+        raise Exception(f'Error: "parts" is None in fn call: {c.name}')
+
+      if res.parts[0].function_response is None:
+        raise Exception(f'Error: "function_response" is None in fn call: {c.name}')
+
+      if res.parts[0].function_response.response is None:
+        raise Exception(
+          f'Error: "function_response.response" is None in fn call: {c.name}'
+        )
+
+      if verbose:
+        print(f"-> {res.parts[0].function_response.response}")
+
+      res_calls.append(res.parts[0])
 
     return
 

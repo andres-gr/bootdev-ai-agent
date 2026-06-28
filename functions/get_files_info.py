@@ -10,7 +10,7 @@ schema_get_files_info = types.FunctionDeclaration(
   parameters=types.Schema(
     type=types.Type.OBJECT,
     properties={
-      "directory": types.Schema(
+      "dir": types.Schema(
         type=types.Type.STRING,
         description="Directory path to list files from, relative to the working directory (default is the working directory itself)",
       )
