@@ -1,7 +1,34 @@
 import os
 import subprocess
 
+from google.genai import types
+
 from utils.validate_paths import validate_paths
+
+schema_run_python_file = types.FunctionDeclaration(
+  name="run_python_file",
+  description="Run a Python file relative to the working directory",
+  parameters=types.Schema(
+    type=types.Type.OBJECT,
+    properties={
+      "file_path": types.Schema(
+        type=types.Type.STRING,
+        description="Path to the file, relative to the working directory (default is the working directory itself)",
+      ),
+      "args": types.Schema(
+        type=types.Type.ARRAY,
+        description="Arguments to pass to the Python script (default is no arguments)",
+        items=types.Schema(
+          type=types.Type.STRING,
+          description="Argument to pass to the Python script",
+        ),
+      ),
+    },
+    required=[
+      "file_path",
+    ],
+  ),
+)
 
 
 def run_python_file(

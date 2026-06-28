@@ -1,7 +1,26 @@
 import os
 
+from google.genai import types
+
 from config import MAX_CHARS
 from utils.validate_paths import validate_paths
+
+schema_get_file_content = types.FunctionDeclaration(
+  name="get_file_content",
+  description="Read the content of a specified file relative to the working directory",
+  parameters=types.Schema(
+    type=types.Type.OBJECT,
+    properties={
+      "file_path": types.Schema(
+        type=types.Type.STRING,
+        description="Path to the file, relative to the working directory (default is the working directory itself)",
+      )
+    },
+    required=[
+      "file_path",
+    ],
+  ),
+)
 
 
 def get_file_content(working_dir: str, file_path: str) -> str:
