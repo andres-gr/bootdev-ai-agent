@@ -8,7 +8,7 @@ from google import genai
 from google.genai import types
 
 from call_function import available_functions, call_function
-from config import MODEL
+from config import MAX_ITERATIONS, MODEL
 from prompts import system_prompt
 
 load_dotenv()
@@ -52,10 +52,10 @@ def generate_content(client: Client, messages: Messages) -> bool:
   if call.usage_metadata is None:
     raise RuntimeError("Failed to generate content!")
 
-  # NOTE: Don't append model's function call content to messages.
-  # Gemini 3.1 requires thought_signature on functionCall parts in history,
-  # but google-genai SDK v1.12.1 strips it during response deserialization.
-  # Function response (role=user, parts=function_response) is sufficient.
+  if call.candidates is not None:
+    for c in call.candidates:
+      if c.content is not None:
+        messages.append(c.content)
 
   verbose = cast(bool, args.verbose)
 
@@ -106,13 +106,13 @@ def main():
 
   messages = [types.Content(role="user", parts=[types.Part(text=contents)])]
 
-  for _ in range(20):
+  for _ in range(MAX_ITERATIONS):
     res = generate_content(client, messages)
 
     if res:
       return
 
-  print("Agent unable to finish task successfully after 20 iterations")
+  print(f"Agent unable to finish task successfully after {MAX_ITERATIONS} iterations")
   sys.exit(1)
 
 
