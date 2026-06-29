@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 from typing import cast
 
 from dotenv import load_dotenv
@@ -7,6 +8,7 @@ from google import genai
 from google.genai import types
 
 from call_function import available_functions, call_function
+from config import MODEL
 from prompts import system_prompt
 
 load_dotenv()
@@ -40,16 +42,20 @@ parser.add_argument(
 args = parser.parse_args()
 
 
-def generate_content(client: Client, messages: Messages):
-  model = "gemini-3.1-flash-lite"
+def generate_content(client: Client, messages: Messages) -> bool:
   call = client.models.generate_content(
-    model=model,
+    model=MODEL,
     contents=messages,
     config=config,
   )
 
   if call.usage_metadata is None:
     raise RuntimeError("Failed to generate content!")
+
+  # NOTE: Don't append model's function call content to messages.
+  # Gemini 3.1 requires thought_signature on functionCall parts in history,
+  # but google-genai SDK v1.12.1 strips it during response deserialization.
+  # Function response (role=user, parts=function_response) is sufficient.
 
   verbose = cast(bool, args.verbose)
 
@@ -58,7 +64,7 @@ def generate_content(client: Client, messages: Messages):
     print(f"Prompt tokens: {call.usage_metadata.prompt_token_count}")
     print(f"Response tokens: {call.usage_metadata.candidates_token_count}")
 
-  res_calls = []
+  res_calls: list[types.Part] = []
 
   if call.function_calls is not None:
     for c in call.function_calls:
@@ -80,10 +86,19 @@ def generate_content(client: Client, messages: Messages):
 
       res_calls.append(res.parts[0])
 
-    return
+    messages.append(
+      types.Content(
+        role="user",
+        parts=res_calls,
+      ),
+    )
+
+    return False
 
   print("Response:")
   print(call.text)
+
+  return True
 
 
 def main():
@@ -91,7 +106,14 @@ def main():
 
   messages = [types.Content(role="user", parts=[types.Part(text=contents)])]
 
-  generate_content(client, messages)
+  for _ in range(20):
+    res = generate_content(client, messages)
+
+    if res:
+      return
+
+  print("Agent unable to finish task successfully after 20 iterations")
+  sys.exit(1)
 
 
 if __name__ == "__main__":
